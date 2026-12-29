@@ -109,11 +109,20 @@ CHANGELOG и регламентам `fe-docs` / `fe/ci` v1. Этот докум�
   инструментов в Qwen Code ограничен фильтром. Для сервиса интеграции
   использовать прямой REST API Kaiten, не MCP.
 
-## Доступы
+## Доступы (проверено 2026-12-29, M0)
 
-- GitLab: SSH под `@sp` работает; REST — токен `GITLAB_TOKEN` (проверен в скилле
-  `release-prod`). Для автоматики нужен токен с правами: push в `development`/
-  `develop`, создание MR и merge в `prod/v1` (protected), push тегов, запуск
-  manual-джоб, чтение/запись CI/CD variables (если потребуется).
-- Kaiten: токен шлюза/прямой API — уточнить scope для записи статусов карточек.
-- Telegram: токен бота — предстоит создать (BotFather), отдельный сервис.
+- GitLab REST: токен `GITLAB_TOKEN` (имя «e2e», scope `api` +
+  `read/write_repository` и др., действует до 2027-05-31), пользователь `sp`
+  (id 61). Уровень доступа — **Maintainer (40)** во всех трёх целевых
+  проектах (в `fe/*` — через группу). Защищённые ветки: `develop`
+  (goods-manager) и `prod/*` (обе оболочки) — push и merge разрешены
+  Maintainers, т.е. токен покрывает всю волну: push рабочих веток, MR/merge,
+  теги, play manual-джоб (scope `api`).
+- Merge-методы (проверено по API): `tusoft/goods-manager` — `merge`
+  (merge-коммит), `fe/core-tudocs` и `fe/core-goods-manager-external` — `ff`.
+  Релизный скрипт сверяет `merge_method` проекта, а не имя репо.
+- Kaiten: MCP-шлюз работает (пользователь `s_goncharov85`, id 238830).
+  Для сервиса — прямой REST или шлюз (Q10); токен сервиса хранится в
+  окружении, не в репозитории.
+- Telegram: токен бота — создаётся пользователем через BotFather (M0).
+- GitHub: SSH под `evilice` работает; HTTPS-credentials и gh-авторизации нет.

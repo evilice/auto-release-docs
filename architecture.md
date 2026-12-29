@@ -4,20 +4,21 @@
 
 ## Обзор
 
-Два сервиса + общие контракты, монорепозиторий (предложение):
+Два сервиса + общий доменный пакет, монорепозиторий на Python (D-011/D-012):
 
 ```
-auto-release/
-├── docs/                  ← этот репозиторий (evilice/auto-release-docs)
-├── services/
-│   ├── orchestrator/      ← ядро: планировщик, состав релиза, волна, проверки
-│   └── telegram-bot/      ← отдельный сервис: UX подтверждения и уведомлений
-├── packages/
-│   ├── contracts/         ← схемы событий/команд между сервисами (типы + валидация)
-│   ├── gitlab-client/     ← адаптер GitLab REST
-│   ├── kaiten-client/     ← адаптер Kaiten REST
-│   └── release-core/      ← домен: манифест, state machine, provenance
-└── deploy/                ← манифесты развёртывания (docker compose / systemd)
+auto-release/                  ← код-репо evilice/auto-release (GitHub, приватный)
+├── docs/                      ← вложенный клон evilice/auto-release-docs (игнорируется)
+├── src/auto_release/
+│   ├── core/                  ← домен: манифест, state machine, provenance, контракты
+│   ├── gitlab/                ← адаптер GitLab REST (httpx)
+│   ├── kaiten/                ← адаптер Kaiten REST (httpx)
+│   ├── orchestrator/          ← дирижёр: планировщик, фазы Ф0–Ф11
+│   │                            (python -m auto_release.orchestrator)
+│   └── bot/                   ← Telegram-бот (aiogram, long polling)
+│                                (python -m auto_release.bot)
+├── deploy/                    ← docker compose (postgres + сервисы), .env.example
+└── tests/
 ```
 
 ### Почему два сервиса, а не один
@@ -74,7 +75,7 @@ auto-release/
   подтверждать релиз и откат (открытый вопрос).
 
 Технически: long polling на старте (проще для внутренней инфраструктуры),
-webhook — опция. Библиотека: grammY или telegraf (TypeScript).
+webhook — опция. Библиотека: aiogram (Python, D-011).
 
 ### Взаимодействие сервисов
 
@@ -82,7 +83,7 @@ MVP: общая БД + таблица команд/событий (transactional
 Бот пишет команду (`approve`, `postpone`, `cancel`, `retry`, `rollback`),
 оркестратор её забирает; оркестратор пишет события (`composition_ready`,
 `wave_progress`, `incident`, `released`), бот их доставляет. Контракты —
-в `packages/contracts`. Брокер (Redis/NATS) — только если появится реальная
+в `auto_release.core`. Брокер (Redis/NATS) — только если появится реальная
 потребность (несколько инстансов, внешние потребители).
 
 ## Хранилище
@@ -149,10 +150,10 @@ CI сам → проверка прода (HTTP + маркер версии).
 
 ## Развёртывание
 
-Открытый вопрос (см. decisions.md): где живут сервисы. Требования: always-on
-(планировщик + бот), доступ к GitLab/Kaiten/Telegram по HTTPS, БД. Варианты:
-существующий сервер команды / VPS / контейнер на внутреннем хосте. На старте —
-docker compose (orchestrator + bot + postgres), один хост.
+MVP — машина sp (D-010): docker compose (postgres 16 на 127.0.0.1:5434 +
+orchestrator + bot), один хост. Минус десктопа (не always-on) принят осознанно;
+перенос на always-on хост — отдельное решение. Секреты — в `.env` (не в
+репозитории). Планировщик — внутри оркестратора (09:00 UTC+4, D-013).
 
 ## Наблюдаемость
 
