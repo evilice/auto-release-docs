@@ -142,10 +142,17 @@ goods-manager — отдельный пилот M3b. Реальных запус
 - [x] Волна (write-путь): релизные коммиты → push → MR → merge (учёт
   `merge_method`, асинхронный 405/409 — опрос `state`) → теги → ожидание
   `deploy-prod` app-ов / `tag-build`+`build-prod`+`deploy-prod`+`smoke-test`
-  оболочки (`runner.py`, гейт dry_run). Осталось: проверка живого бандла обеих
-  оболочек (live-bundle verify) и рецепт retry `build-prod` при гонке.
-- [ ] Откат: `rollback-module` (`APP_NAME` + `ROLLBACK_VERSION`) из бота только с
-  подтверждением; бэкап оболочки — `/shell/<release>/index.html`.
+  оболочки (`runner.py`, гейт dry_run). Live-bundle verify реализован
+  (`livebundle.py`): живой бандл обеих оболочек — `version` + `APP_LINK_*`,
+  перечитывание при кеше; HTTP инъектируется (учебные сценарии без сети).
+  Осталось: рецепт retry `build-prod` при гонке (по явному запросу оператора).
+- [x] Откат: `rollback-module` (`APP_NAME` + `ROLLBACK_VERSION` с префиксом v)
+  из бота `/rollback <app> <vX.Y.Z> [tudocs|gme]` только с кнопкой подтверждения
+  (`rollback.py`, гейт dry_run + `real_execution_enabled`); бэкап живого
+  `index.html` + прежний APP_LINK в `var/rollback-backups/`; после play —
+  ожидание trigger-цепочки и проверка живого бандла. Runbook:
+  `rollback-runbook.md`. Учебные сценарии: валидация версии/тега, dry-run без
+  записей, сбой джобы, расхождение бандла.
 - [x] Персистентные `wave_step`, resume после рестарта, watchdog 30 мин,
   инцидент-протокол (M2.5) — применяются к реальным шагам (`execute_wave`).
 
