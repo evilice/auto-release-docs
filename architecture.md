@@ -7,7 +7,7 @@
 Два сервиса + общий доменный пакет, монорепозиторий на Python (D-011/D-012):
 
 ```
-auto-release/                  ← код-репо evilice/auto-release (GitHub, приватный)
+auto-release/                  ← код-репо evilice/auto-release-bot (GitHub, приватный)
 ├── docs/                      ← вложенный клон evilice/auto-release-docs (игнорируется)
 ├── src/auto_release/
 │   ├── core/                  ← домен: манифест, state machine, provenance, контракты
